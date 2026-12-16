@@ -58,9 +58,9 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #soon button,.back{background:var(--gold);color:#3a2a00;font-weight:700;font-size:18px;padding:12px 24px;border-radius:16px;box-shadow:0 4px 0 #a07800}
 
 /* โหมดผู้ปกครอง */
-#pbtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;background:#ffffff1c;border:2px solid #ffffff44;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700}
+#pbtn{display:flex;align-items:center;gap:6px;background:#ffffff1c;border:2px solid #ffffff44;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700}
 #pbtn svg{width:16px;height:16px}
-#tohome{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:#ffffff1c;border:2px solid #ffffff44;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none;opacity:1}
+#tohome{background:#ffffff1c;border:2px solid #ffffff44;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;text-decoration:none;opacity:1}
 #gate,#parent{position:fixed;inset:0;display:none;z-index:30;background:#0b114af7;flex-direction:column;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;text-align:center;overflow:auto}
 #gate.on,#parent.on{display:flex}
 #gate{justify-content:center}
@@ -104,7 +104,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #pick{align-items:center;justify-content:center;gap:18px;padding:16px;text-align:center}
 #pick h1{margin:0;font-size:clamp(26px,7vw,40px)}
 #pick p{margin:0;opacity:.85}
-#level{align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);padding:12px 16px 74px;text-align:center}
+#level{align-items:center;justify-content:center;gap:clamp(8px,1.8vh,16px);padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));text-align:center;overflow-y:auto;justify-content:safe center}
+.lvfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;width:min(420px,100%);margin-top:6px;flex:none}
 #level h1{margin:0;font-size:clamp(26px,7vw,40px)}
 #level p{margin:0;opacity:.85}
 .levels{display:flex;flex-direction:column;gap:14px;width:min(420px,100%)}
@@ -344,8 +345,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
   <div id="modes"></div>
   <div class="levels" id="levels"></div>
   <div id="micnote">กรุณากด “อนุญาต” ให้ใช้ไมโครโฟนในหน้าต่างที่ขึ้นมา</div>
-  <button id="tohome" class="link" type="button">กลับหน้าแรก</button>
-  <button id="pbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>โหมดผู้ปกครอง</button>
+  <div class="lvfoot"><button id="tohome" class="link" type="button">กลับหน้าแรก</button>
+  <button id="pbtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>โหมดผู้ปกครอง</button></div>
 </section>
 
 <div id="gate"><h2>โหมดผู้ปกครอง</h2><div>ตอบโจทย์เลขเพื่อเข้า (จิ้มตัวเลขคำตอบ)</div><div class="q" id="gq"></div><div class="ans" id="ga"></div>
@@ -1216,11 +1217,7 @@ function showSummary(win){
     <div class="rows">${L.map(o=>{const p=Math.round(o.sum/(o.ok+o.no));return `<div class="row"><b>${o.w}</b><div class="bar"><i style="width:${p}%;background:${p>=50?"var(--ok)":"var(--bad)"}"></i></div><span>${p}%</span></div>`}).join("")}</div></div>`;
 }
 $("#missed").onclick=e=>{const b=e.target.closest("button[data-w]");if(b)speakWord(b.dataset.w)};
-function speakWord(w){try{
-  stopSpeech();const id=hintId;
-  if(mode==="listen"){if(playClips([w],id,()=>{},()=>speakWordTTS(w)))return;speakWordTTS(w);return}
-  if(playClips([consOf(w)+"อ",STAGES[stage].vow],id,()=>{},()=>speakWordTTS(w)))return;
-  speakWordTTS(w)}catch(e){}}
+function speakWord(w){speakFull(w)}
 function sayStage(st){try{ac();initVoice();stopSpeech();const id=hintId,t=STAGES[st].title;
   const ok=()=>typeof VDATA!=="undefined"&&VDATA[t]&&VB&&VB[t];
   const go=()=>{if(id!==hintId)return;if(ok()&&playClips([t],id,()=>{},()=>speakWordTTS(t)))return;speakWordTTS(t)};
